@@ -84,3 +84,37 @@ def computeOneCandidateKey(F: "list of dependencies", R: "set defining a relatio
                 K.remove(A)
                 break
     return K
+
+# 12. Vérifier si une relation R est en BCNF
+def isBCNFRelation(F: "list of dependencies", R: "set defining a relation"):
+    for K in powerSet(R):
+        K_plus = computeAttributeClosure(F, K)
+        Y = K_plus.difference(K)
+        if not R.issubset(K_plus) and not Y.isdisjoint(R):
+            return False, [K, Y & R]
+    return True, [{}, {}]
+
+# 13. Vérifier si un ensemble de relations T est en BCNF
+def isBCNFRelations(F: "list of dependencies", T: "list of relations"):
+    for R in T:
+        is_bcnf, _ = isBCNFRelation(F, R)
+        if is_bcnf == False:
+            return False, R
+    return True, {}
+
+# 14. Implémentation de l'algorithme de décomposition en BCNF
+def computeBCNFDecomposition(F: "list of dependencies", T: "list of relations"):
+    OUT = list(T)
+    size = 0
+    while size != len(OUT):
+        size = len(OUT)
+        for R in OUT:
+            isR_BCNF, [alpha, beta] = isBCNFRelation(F, R)
+            if isR_BCNF == False:
+                if (alpha | beta) not in OUT:
+                    OUT.append(alpha | beta)
+                if R.difference(beta) not in OUT:
+                    OUT.append(R.difference(beta))
+                OUT.remove(R)
+                break
+    return OUT
